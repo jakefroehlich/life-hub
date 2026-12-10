@@ -47,8 +47,9 @@
   .btn { background: var(--tile); color: var(--ink); border: 3px solid var(--ink); border-radius: 12px; padding: 10px 14px; font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; box-shadow: 3px 3px 0 var(--ink); }
   .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
   .btn.primary { background: var(--c, #3BCEAC); color: var(--on, #fff); }
-  .scrim { position: fixed; inset: 0; background: rgba(26,26,46,.12); display: none; align-items: flex-end; justify-content: center; z-index: 10; }
+  .scrim { position: fixed; inset: 0; background: rgba(26,26,46,.55); animation: dim .2s ease; display: none; align-items: flex-end; justify-content: center; z-index: 10; }
   .scrim.open { display: flex; }
+  @keyframes dim { from { background: rgba(26,26,46,0); } }
   .sheet { background: var(--tile); width: 100%; max-width: 560px; border: 3px solid var(--ink); border-bottom: none; border-radius: 22px 22px 0 0;
     padding: 20px 18px calc(env(safe-area-inset-bottom) + 22px); max-height: 86vh; overflow: auto; animation: up .25s ease; box-shadow: 0 -6px 0 var(--c, var(--ink)); }
   @keyframes up { from { transform: translateY(40px); opacity: 0 } to { transform: none; opacity: 1 } }
@@ -201,8 +202,8 @@ function render() {
       if (el._long) { el._long = false; return; }
       if (el._ptr === "mouse") {
         if (el._clickTimer) { clearTimeout(el._clickTimer); el._clickTimer = null; openEditor(cat.id); return; }
-        el._clickTimer = setTimeout(() => { el._clickTimer = null; flash(cat.color); openCat(cat.id); }, 260);
-      } else { flash(cat.color); openCat(cat.id); }
+        el._clickTimer = setTimeout(() => { el._clickTimer = null; openCat(cat.id); }, 260);
+      } else { openCat(cat.id); }
     };
     let timer = null, sx = 0, sy = 0;
     el.addEventListener("pointerdown", e => {
@@ -276,7 +277,7 @@ function showSheet(showList) {
   document.getElementById("closeBtn").onclick = closeSheet;
   document.getElementById("listBtn").onclick = () => showSheet(!showList);
   const db = document.getElementById("doneBtn");
-  if (db) db.onclick = e => { complete(task, e, cat.color); showSheet(showList); };
+  if (db) db.onclick = e => { complete(task, e, cat.color); closeSheet(); flash(cat.color); };
   const sb = document.getElementById("skipBtn");
   if (sb) sb.onclick = () => { current.skipped.add(task.id); showSheet(showList); };
   sheet.querySelectorAll(".row").forEach(r => r.onclick = e => {
