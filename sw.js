@@ -1,5 +1,5 @@
 // Network first so edits to tasks.json show up right away; cached copy when offline.
-const CACHE = "lifehub-v5";
+const CACHE = "lifehub-v6";
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "index.html", "tasks.json"]))); });
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", e => {

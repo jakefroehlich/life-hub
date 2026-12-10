@@ -578,42 +578,38 @@ async function init() {
   else showSignIn();
 }
 
-function showSignIn(step, email) {
+function showSignIn() {
   const sheet = document.getElementById("sheet");
   sheet.style.setProperty("--c", "#2D7DD2"); sheet.style.setProperty("--on", "#FFFFFF");
-  if (step !== "code") {
-    sheet.innerHTML = `
-      <div class="head"><span class="swatch"></span><span class="name">Sign in to sync</span></div>
-      <p class="note">Your tasks and progress are saved privately to your account and stay in sync across your phone and laptop. You only do this once per device.</p>
-      <input id="siEmail" type="email" placeholder="Your email" autocomplete="email" value="${esc(email || "")}">
-      <div class="actions"><button class="btn primary" id="siSend">Email me a code</button></div>
-      <p class="note" id="siMsg" style="margin-top:10px"></p>`;
-    document.getElementById("siSend").onclick = async () => {
-      const em = document.getElementById("siEmail").value.trim();
-      if (!em) return;
-      document.getElementById("siMsg").textContent = "Sending…";
-      const { error } = await sb.auth.signInWithOtp({ email: em });
-      if (error) { document.getElementById("siMsg").textContent = error.message; return; }
-      showSignIn("code", em);
-    };
-  } else {
-    sheet.innerHTML = `
-      <div class="head"><span class="swatch"></span><span class="name">Check your email</span></div>
-      <p class="note">Enter the 6-digit code we sent to ${esc(email)}.</p>
-      <input id="siCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456">
-      <div class="actions"><button class="btn" id="siBack">Back</button><button class="btn primary" id="siVerify">Sign in</button></div>
-      <p class="note" id="siMsg" style="margin-top:10px"></p>`;
-    document.getElementById("siBack").onclick = () => showSignIn("email", email);
-    document.getElementById("siVerify").onclick = async () => {
-      const token = document.getElementById("siCode").value.trim();
-      document.getElementById("siMsg").textContent = "Checking…";
-      const { data, error } = await sb.auth.verifyOtp({ email, token, type: "email" });
-      if (error) { document.getElementById("siMsg").textContent = "That code didn't work. Check it, or go back and get a new one."; return; }
-      userId = data.user.id;
-      document.getElementById("scrim").classList.remove("open");
-      syncDown();
-    };
+  sheet.innerHTML = `
+    <div class="head"><span class="swatch"></span><span class="name">Sign in to sync</span></div>
+    <p class="note">Your tasks and progress save privately to your account and stay in sync across your phone and laptop. You only do this once per device.</p>
+    <input id="siEmail" type="email" placeholder="Email" autocomplete="username">
+    <input id="siPass" type="password" placeholder="Password (8+ characters)" autocomplete="current-password">
+    <div class="actions"><button class="btn" id="siCreate">Create account</button><button class="btn primary" id="siLogin">Sign in</button></div>
+    <p class="note" id="siMsg" style="margin-top:10px"></p>`;
+  const msg = t => document.getElementById("siMsg").textContent = t;
+  const creds = () => ({ email: document.getElementById("siEmail").value.trim(), password: document.getElementById("siPass").value });
+  async function done(session) {
+    userId = session.user.id;
+    document.getElementById("scrim").classList.remove("open");
+    syncDown();
   }
+  document.getElementById("siLogin").onclick = async () => {
+    const c = creds(); if (!c.email || !c.password) return msg("Enter your email and password.");
+    msg("Signing in…");
+    const { data, error } = await sb.auth.signInWithPassword(c);
+    if (error) return msg(error.message === "Invalid login credentials" ? "That email and password don't match. First time? Tap Create account." : error.message);
+    done(data.session);
+  };
+  document.getElementById("siCreate").onclick = async () => {
+    const c = creds(); if (!c.email || c.password.length < 8) return msg("Enter your email and a password of at least 8 characters.");
+    msg("Creating your account…");
+    const { data, error } = await sb.auth.signUp(c);
+    if (error) return msg(error.message);
+    if (!data.session) return msg("Account created, but email confirmation is still turned on in Supabase. Turn off \"Confirm email\" and tap Sign in.");
+    done(data.session);
+  };
   document.getElementById("scrim").classList.add("open");
 }
 
