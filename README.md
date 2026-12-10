@@ -1,6 +1,6 @@
 # Life Hub
 
-A tiny phone-first task hub. Tap a category tile to get your next task (in order, or picked at random). Tiles fill up as you finish things and show a 🔥 streak when you complete a category several days in a row.
+A tiny phone-first task hub. Tap a category tile to get your next task (in order, or picked at random). Each finished task adds a shape to its tile, a finished category fills with its color, and finishing a category several days in a row shows a streak.
 
 ## Your tasks and progress
 
