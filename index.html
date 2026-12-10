@@ -73,6 +73,7 @@
   .bit { position: fixed; pointer-events: none; z-index: 20; width: 10px; height: 10px; border: 2px solid var(--ink); animation: pop .9s ease-out forwards; }
   @keyframes pop { to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
   .msg { color: var(--muted); text-align: center; padding: 40px 10px; grid-column: 1 / -1; }
+  .syncline { text-align: center; color: var(--muted); font-size: 13px; font-weight: 600; margin-top: 14px; }
   .tile { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
   /* full-screen category editor */
   .editor { position: fixed; inset: 0; z-index: 30; background: var(--bg); overflow: auto; display: none;
@@ -121,9 +122,11 @@
   <button class="btn" id="restoreBtn">Restore</button>
   <input type="file" id="restoreFile" accept="application/json" hidden>
 </footer>
+<p class="syncline"><span id="syncStatus"></span> · <button class="linkbtn" id="signOut" style="margin:0">Sign out</button></p>
 <div class="scrim" id="scrim"><div class="sheet" id="sheet"></div></div>
 <div class="editor" id="editor"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const KEY = "lifehub.v1";
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
@@ -136,7 +139,7 @@ let originals = {};
 let tasksHelp = "";
 function blank() { return { done: {}, history: {}, perfect: {}, local: {}, overrides: {} }; }
 function load() { try { return Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { return blank(); } }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+function save(fromSync) { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} if (!fromSync) queuePush("progress"); }
 function today() { return new Date().toLocaleDateString("en-CA"); }
 function shiftDay(iso, n) { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return d.toLocaleDateString("en-CA"); }
 
@@ -325,7 +328,7 @@ document.getElementById("addBtn").onclick = () => {
     <select id="qCat">${cats.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select>
     <select id="qRepeat"><option value="once">One time</option><option value="daily">Every day</option><option value="weekdays">Weekdays</option></select>
     <div class="actions"><button class="btn primary" id="qSave">Add task</button></div>
-    <p class="note" style="margin-top:12px">Saved on this phone. For permanent changes, edit tasks.json on GitHub.</p>`;
+    <p class="note" style="margin-top:12px">Saved to your account and synced to your other devices.</p>`;
   document.getElementById("scrim").classList.add("open");
   document.getElementById("closeBtn").onclick = closeSheet;
   document.getElementById("qText").focus();
@@ -333,11 +336,16 @@ document.getElementById("addBtn").onclick = () => {
     const text = document.getElementById("qText").value.trim();
     if (!text) return;
     const catId = document.getElementById("qCat").value;
-    (state.local[catId] = state.local[catId] || []).push({ id: "local-" + Date.now(), text, repeat: document.getElementById("qRepeat").value });
-    save(); render(); closeSheet();
+    cats.find(c => c.id === catId).tasks.push({ id: "u-" + Date.now().toString(36), text, repeat: document.getElementById("qRepeat").value });
+    saveCats(); render(); closeSheet();
   };
 };
 
+document.getElementById("signOut").onclick = async () => {
+  if (!sb) return;
+  await flushPush(); await sb.auth.signOut();
+  userId = null; syncReady = false; setStatus("Signed out"); showSignIn();
+};
 document.getElementById("backupBtn").onclick = () => {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
@@ -350,8 +358,8 @@ document.getElementById("restoreFile").onchange = async e => {
   try {
     const data = JSON.parse(await f.text());
     if (!data.done) throw new Error();
-    state = Object.assign(blank(), data); save();
-    location.reload();
+    state = Object.assign(blank(), data); save(); render(); await flushPush();
+    note("Backup restored.");
   } catch (err) { note("That file doesn't look like a Life Hub backup."); }
 };
 function note(msg) {
@@ -369,8 +377,7 @@ let editing = null;
 function persist(cat) {
   // fold quick-add tasks into the category, then save this category as a local override
   if (state.local[cat.id] && state.local[cat.id].length) { cat.tasks = cat.tasks.concat(state.local[cat.id]); delete state.local[cat.id]; }
-  state.overrides[cat.id] = { name: cat.name, color: cat.color, order: cat.order, tasks: cat.tasks };
-  save();
+  saveCats();
 }
 
 function openEditor(catId) {
@@ -409,7 +416,6 @@ function drawEditor() {
       <textarea data-f="note" placeholder="Details (optional)">${esc(t.note || "")}</textarea>
       ${t.from || t.until ? `<div class="dates">Shows ${t.from ? "from " + t.from : ""} ${t.until ? "until " + t.until : ""}</div>` : ""}
     </div>`).join("");
-  const changed = !!state.overrides[cat.id];
   ed.innerHTML = `<div class="ed-wrap">
     <div class="ed-top"><input id="edName" value="${esc(cat.name)}" aria-label="Category name"><button class="close" id="edClose" aria-label="Close">×</button></div>
     <div class="ed-row"><label>Color</label>${PALETTE.concat(["#1B3A8C", "#00A6A6", "#C04CFD"]).map(c => `<span class="chip ${c === cat.color ? "on" : ""}" data-color="${c}" style="background:${c}"></span>`).join("")}</div>
@@ -418,9 +424,8 @@ function drawEditor() {
     <div class="ed-foot">
       <button class="btn primary" id="edAdd">+ Add task</button>
       <button class="btn" id="edExport">Download tasks.json</button>
-      ${changed && originals[cat.id] ? `<button class="btn" id="edReset">Undo my edits</button>` : ""}
     </div>
-    <p class="ed-hint">Changes save on this device as you type. To make them permanent (and show up on other devices), tap Download tasks.json and replace the file in your GitHub repo.</p>
+    <p class="ed-hint">Changes save as you type and sync to your other devices. Download tasks.json any time for a backup copy.</p>
   </div>`;
 
   ed.querySelector("#edClose").onclick = closeEditor;
@@ -453,14 +458,6 @@ function drawEditor() {
     const inputs = ed.querySelectorAll('[data-f="text"]'); inputs[inputs.length - 1].focus();
   };
   ed.querySelector("#edExport").onclick = exportTasks;
-  const reset = ed.querySelector("#edReset");
-  if (reset) reset.onclick = () => {
-    if (reset.dataset.sure !== "1") { reset.dataset.sure = "1"; reset.textContent = "Tap again to undo all edits"; return; }
-    delete state.overrides[cat.id]; save();
-    const i = cats.findIndex(c => c.id === cat.id);
-    cats[i] = editing = JSON.parse(JSON.stringify(originals[cat.id]));
-    drawEditor();
-  };
 }
 
 // Two taps to delete, so a stray tap can't remove a task
@@ -484,19 +481,154 @@ function exportTasks() {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+// ---------- Account + sync (Supabase) ----------
+const SUPA_URL = "https://pkzszydcvhzqeueaqgxl.supabase.co";
+const SUPA_KEY = "sb_publishable_iVvUlsFg0OpXOypLAnXkww_32NjbjQV";
+const CATS_KEY = "lifehub.tasks", META_KEY = "lifehub.sync";
+const sb = window.supabase ? window.supabase.createClient(SUPA_URL, SUPA_KEY) : null;
+let userId = null, syncReady = false, pushTimer = null;
+let meta = (() => { try { return JSON.parse(localStorage.getItem(META_KEY) || "{}"); } catch (e) { return {}; } })();
+function saveMeta() { try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch (e) {} }
+function saveCats(fromSync) {
+  try { localStorage.setItem(CATS_KEY, JSON.stringify(cats)); } catch (e) {}
+  if (!fromSync) queuePush("tasks");
+}
+
+function queuePush(kind) {
+  meta[kind + "Dirty"] = true; saveMeta();
+  if (!syncReady) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(flushPush, 700);
+}
+async function flushPush() {
+  clearTimeout(pushTimer);
+  if (!syncReady || !userId) return;
+  const row = {}, now = new Date().toISOString();
+  if (meta.tasksDirty) { row.tasks = { categories: cats }; row.tasks_updated_at = now; }
+  if (meta.progressDirty) { row.progress = state; row.progress_updated_at = now; }
+  if (!Object.keys(row).length) return;
+  setStatus("Saving…");
+  const { error } = await sb.from("user_data").update(row).eq("user_id", userId);
+  if (error) { setStatus("Offline – will sync later"); return; }
+  if (row.tasks) meta.tasksDirty = false;
+  if (row.progress) meta.progressDirty = false;
+  saveMeta(); setStatus("Synced");
+}
+
+// Union of two progress records, used when this device has changes the server hasn't seen
+function mergeProgress(a, b) {
+  const out = Object.assign(blank(), a);
+  for (const [id, d] of Object.entries(b.done || {})) if (!out.done[id] || d > out.done[id]) out.done[id] = d;
+  for (const [d, n] of Object.entries(b.history || {})) out.history[d] = Math.max(out.history[d] || 0, n);
+  for (const [c, days] of Object.entries(b.perfect || {})) out.perfect[c] = Object.assign({}, out.perfect[c], days);
+  return out;
+}
+
+async function syncDown() {
+  if (!userId) return;
+  setStatus("Syncing…");
+  const { data, error } = await sb.from("user_data").select("tasks, progress").eq("user_id", userId).maybeSingle();
+  if (error) { setStatus("Offline – using saved copy"); return; }
+  if (!data) {
+    // First sign-in anywhere: upload what this device has
+    const { error: e2 } = await sb.from("user_data").insert({ user_id: userId, tasks: { categories: cats }, progress: state });
+    if (e2) { setStatus("Couldn't set up sync"); return; }
+    meta.tasksDirty = meta.progressDirty = false; saveMeta();
+  } else {
+    if (data.tasks && data.tasks.categories && !meta.tasksDirty) { cats = data.tasks.categories; saveCats(true); }
+    if (data.progress) {
+      const remote = Object.assign(blank(), data.progress);
+      state = meta.progressDirty ? mergeProgress(remote, state) : remote;
+      save(true);
+    }
+  }
+  syncReady = true;
+  render();
+  await flushPush();
+  setStatus("Synced");
+}
+
+function setStatus(msg) { const el = document.getElementById("syncStatus"); if (el) el.textContent = msg; }
+
+async function init() {
+  // 1. Show something right away: cached tasks, or the starter list on first run
+  try { const c = JSON.parse(localStorage.getItem(CATS_KEY) || "null"); if (c && c.length) cats = c; } catch (e) {}
+  if (!cats.length) {
+    try {
+      const d = await (await fetch("tasks.json", { cache: "no-cache" })).json();
+      tasksHelp = d._help || "";
+      // fold in edits made on this device before sync existed
+      cats = d.categories.map(c => {
+        const o = state.overrides && state.overrides[c.id];
+        const merged = o ? Object.assign({}, c, o) : c;
+        return Object.assign({}, merged, { tasks: merged.tasks.concat((state.local || {})[c.id] || []) });
+      });
+      state.overrides = {}; state.local = {};
+      saveCats(true); save(true);
+    } catch (e) {
+      document.getElementById("grid").innerHTML = '<div class="msg">Couldn\'t load your tasks. Check your connection and reload.</div>';
+      return;
+    }
+  }
+  render();
+  // 2. Sign in (once per device), then sync
+  if (!sb) { setStatus("Offline"); return; }
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) { userId = session.user.id; syncDown(); }
+  else showSignIn();
+}
+
+function showSignIn(step, email) {
+  const sheet = document.getElementById("sheet");
+  sheet.style.setProperty("--c", "#2D7DD2"); sheet.style.setProperty("--on", "#FFFFFF");
+  if (step !== "code") {
+    sheet.innerHTML = `
+      <div class="head"><span class="swatch"></span><span class="name">Sign in to sync</span></div>
+      <p class="note">Your tasks and progress are saved privately to your account and stay in sync across your phone and laptop. You only do this once per device.</p>
+      <input id="siEmail" type="email" placeholder="Your email" autocomplete="email" value="${esc(email || "")}">
+      <div class="actions"><button class="btn primary" id="siSend">Email me a code</button></div>
+      <p class="note" id="siMsg" style="margin-top:10px"></p>`;
+    document.getElementById("siSend").onclick = async () => {
+      const em = document.getElementById("siEmail").value.trim();
+      if (!em) return;
+      document.getElementById("siMsg").textContent = "Sending…";
+      const { error } = await sb.auth.signInWithOtp({ email: em });
+      if (error) { document.getElementById("siMsg").textContent = error.message; return; }
+      showSignIn("code", em);
+    };
+  } else {
+    sheet.innerHTML = `
+      <div class="head"><span class="swatch"></span><span class="name">Check your email</span></div>
+      <p class="note">Enter the 6-digit code we sent to ${esc(email)}.</p>
+      <input id="siCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456">
+      <div class="actions"><button class="btn" id="siBack">Back</button><button class="btn primary" id="siVerify">Sign in</button></div>
+      <p class="note" id="siMsg" style="margin-top:10px"></p>`;
+    document.getElementById("siBack").onclick = () => showSignIn("email", email);
+    document.getElementById("siVerify").onclick = async () => {
+      const token = document.getElementById("siCode").value.trim();
+      document.getElementById("siMsg").textContent = "Checking…";
+      const { data, error } = await sb.auth.verifyOtp({ email, token, type: "email" });
+      if (error) { document.getElementById("siMsg").textContent = "That code didn't work. Check it, or go back and get a new one."; return; }
+      userId = data.user.id;
+      document.getElementById("scrim").classList.remove("open");
+      syncDown();
+    };
+  }
+  document.getElementById("scrim").classList.add("open");
+}
+
+// Pull fresh data when the app comes back to the foreground; push anything pending when it goes away
+document.addEventListener("visibilitychange", () => {
+  if (!syncReady) return;
+  if (document.hidden) flushPush(); else if (!meta.tasksDirty && !meta.progressDirty) syncDown(); else flushPush();
+});
+window.addEventListener("online", () => { if (syncReady) flushPush(); });
+
 let lastDay = today();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && today() !== lastDay) { lastDay = today(); render(); } });
 setInterval(() => { if (today() !== lastDay) { lastDay = today(); render(); } }, 60000);
 
-fetch("tasks.json", { cache: "no-cache" })
-  .then(r => r.json())
-  .then(d => {
-    tasksHelp = d._help || "";
-    d.categories.forEach(c => originals[c.id] = JSON.parse(JSON.stringify(c)));
-    cats = d.categories.map(c => state.overrides[c.id] ? Object.assign({}, c, state.overrides[c.id]) : c);
-    render();
-  })
-  .catch(() => { document.getElementById("grid").innerHTML = '<div class="msg">Couldn\'t load tasks.json. Open this page from its web address (GitHub Pages), not as a file.</div>'; });
+init();
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
