@@ -1,0 +1,131 @@
+{
+  "_help": "Edit this file to change your tasks. repeat: \"daily\", \"weekdays\", \"once\", or a list of days like [\"mon\",\"wed\"]. Optional: \"note\", \"from\"/\"until\" (YYYY-MM-DD). order: \"inOrder\" shows the next task in the list; \"random\" picks one at random. Give every task a unique id and never reuse an old id.",
+  "categories": [
+    {"id": "morning", "name": "Morning", "color": "#FFC914", "order": "inOrder", "tasks": [
+      {"id": "m-up", "text": "Get up on the first alarm", "repeat": "daily"},
+      {"id": "m-water", "text": "Drink the glass of water on the nightstand", "repeat": "daily"},
+      {"id": "m-blinds", "text": "Open the blinds", "repeat": "daily"},
+      {"id": "m-catcow", "text": "Stretch: cat-cow, 1 min", "repeat": "daily"},
+      {"id": "m-hip", "text": "Stretch: hip flexor lunge, both sides", "repeat": "daily"},
+      {"id": "m-ham", "text": "Stretch: hamstrings, both sides", "repeat": "daily"},
+      {"id": "m-open", "text": "Stretch: open-book rotations, both sides", "repeat": "daily"},
+      {"id": "m-chest", "text": "Stretch: doorway chest stretch", "repeat": "daily"},
+      {"id": "m-med", "text": "Meditate 10 min", "repeat": "daily", "note": "Count breaths 1 to 10; start over when your mind wanders."},
+      {"id": "m-pages", "text": "Morning Pages: 3 longhand pages", "repeat": "daily", "note": "No rereading, no editing. Rest on the page."},
+      {"id": "m-toss", "text": "Tennis habit: 20 tosses", "repeat": "daily", "note": "No swing; catch the bad ones."},
+      {"id": "m-towel", "text": "Tennis habit: towel drill, 15 serve motions", "repeat": "daily"},
+      {"id": "m-shadow", "text": "Tennis habit: 10 slow shadow serves", "repeat": "daily", "note": "Pause at the trophy position."},
+      {"id": "m-volley", "text": "Tennis habit: 20 shadow volleys", "repeat": "daily", "note": "Short punches, racket head up, step with the opposite foot."},
+      {"id": "m-breakfast", "text": "Breakfast with protein", "repeat": "daily", "note": "Eggs, Greek yogurt, or oatmeal with peanut butter."},
+      {"id": "m-water2", "text": "Second glass of water", "repeat": "daily"},
+      {"id": "m-top3", "text": "Phone on: read last night's top 3", "repeat": "daily"}
+    ]},
+    {"id": "work", "name": "Workday", "color": "#2D7DD2", "order": "random", "tasks": [
+      {"id": "w-bottle", "text": "Fill your water bottle for the desk", "repeat": "weekdays"},
+      {"id": "w-top", "text": "Do your work top-3 item first", "repeat": "weekdays"},
+      {"id": "w-shop", "text": "Do one print-shop task in a work gap", "repeat": "weekdays"},
+      {"id": "w-lunch", "text": "Lunch away from screens and phone", "repeat": "weekdays"},
+      {"id": "w-walk", "text": "Walk outside 10-15 min", "repeat": "weekdays"},
+      {"id": "w-small", "text": "Clear smaller work tasks and messages", "repeat": "weekdays"},
+      {"id": "w-three", "text": "Three.js Journey: one lesson (60 min max)", "repeat": "weekdays", "note": "Note where you stopped so tomorrow starts fast."}
+    ]},
+    {"id": "practice", "name": "Practice", "color": "#8338EC", "order": "random", "tasks": [
+      {"id": "p-cj", "text": "Contact juggling 15 min", "repeat": "weekdays", "note": "Warm up with palm circles and hand flips, isolations in the mirror, then your current move with a rep goal."},
+      {"id": "p-guitar", "text": "Guitar 15 min", "repeat": "weekdays", "note": "5 min chord changes, then one song start to finish."},
+      {"id": "p-piano", "text": "Piano 15 min", "repeat": "weekdays", "note": "5 min scales, then 10 min on one piece."},
+      {"id": "p-art", "text": "Art block: finish one small piece", "repeat": "weekdays", "note": "One medium. Stop when the hour ends, not when it's good."},
+      {"id": "p-photo", "text": "Photograph anything shop-worthy", "repeat": "weekdays"}
+    ]},
+    {"id": "training", "name": "Training", "color": "#FF3E6C", "order": "inOrder", "tasks": [
+      {"id": "tr-warm", "text": "Warm-up, 5-8 min", "repeat": ["mon", "tue", "wed", "sat"], "note": "Easy jog, leg swings, walking lunges with a twist, arm circles, side shuffles."},
+      {"id": "tr-strength", "text": "Strength workout (A or B)", "repeat": ["mon", "wed", "sat"], "note": "Week 1: A-B-A. Week 2: B-A-B.\nA: goblet squat, flat DB bench, seated cable row, DB Romanian deadlift, lateral raise, planks.\nB: Bulgarian split squat, incline DB press, lat pulldown, DB hip thrust, curls + pushdowns, cable woodchop.\nTop of the rep range on every set = +5 lb next time."},
+      {"id": "tr-foot", "text": "Footwork finisher, 10 min", "repeat": ["wed"], "note": "Split-step drill, 2 spider drills, 4 min of 10s on / 20s off."},
+      {"id": "tr-volley", "text": "Wall volleys: 3 rounds, count your streak", "repeat": ["tue"]},
+      {"id": "tr-serve", "text": "Serves into a wall or fence, 20 min", "repeat": ["tue"]},
+      {"id": "tr-band", "text": "Shoulder band work: external rotations + Y-T-W raises", "repeat": ["thu"]},
+      {"id": "tr-toss", "text": "Toss practice + shadow serves (light)", "repeat": ["thu"]},
+      {"id": "tr-prep", "text": "League prep: carb + protein meal, hydrate", "repeat": ["thu"]},
+      {"id": "tr-league", "text": "League night or wall session", "repeat": ["fri"], "note": "Off weeks: wall volleys + serves."},
+      {"id": "tr-satserve", "text": "Optional: 30-50 serves + 10 min wall volleys", "repeat": ["sat"]}
+    ]},
+    {"id": "evening", "name": "Evening", "color": "#3BCEAC", "order": "inOrder", "tasks": [
+      {"id": "e-dinner", "text": "Dinner with protein and carbs", "repeat": "daily"},
+      {"id": "e-water", "text": "Glass of water with dinner", "repeat": "daily"},
+      {"id": "e-dishes", "text": "Dishes, then clear your art space", "repeat": "daily"},
+      {"id": "e-read", "text": "Read a physical book, 30 min", "repeat": "daily", "note": "Phone in another room."}
+    ]},
+    {"id": "night", "name": "Night", "color": "#1B3A8C", "order": "inOrder", "tasks": [
+      {"id": "n-top3", "text": "Write tomorrow's top 3 on paper", "repeat": "daily"},
+      {"id": "n-clothes", "text": "Lay out workout clothes", "repeat": "daily"},
+      {"id": "n-racket", "text": "Put racket and towel by the mirror", "repeat": "daily"},
+      {"id": "n-glass", "text": "Fill a water glass for the nightstand", "repeat": "daily"},
+      {"id": "n-dabs", "text": "Log today's dabs", "repeat": "daily", "note": "Stay under this phase's limit (see the Taper tile)."},
+      {"id": "n-dnd", "text": "Do Not Disturb on", "repeat": "daily"},
+      {"id": "n-charge", "text": "Phone charging outside the bedroom", "repeat": "daily"},
+      {"id": "n-wind", "text": "Stretch, shower, or read", "repeat": "daily"},
+      {"id": "n-lights", "text": "Lights out by 10:45", "repeat": "daily"}
+    ]},
+    {"id": "taper", "name": "Taper", "color": "#9BE564", "order": "inOrder", "tasks": [
+      {"id": "tp-start-0", "text": "No dabs before 9:00 am", "repeat": "daily", "note": "Today's limit: max 5. Use your craving routine if an urge hits.", "from": "2026-12-14", "until": "2026-12-20"},
+      {"id": "tp-start-1", "text": "No dabs before 9:30 am", "repeat": "daily", "note": "Today's limit: max 5. Use your craving routine if an urge hits.", "from": "2026-12-21", "until": "2026-12-27"},
+      {"id": "tp-start-2", "text": "No dabs before 10:00 am", "repeat": "daily", "note": "Today's limit: max 4. Use your craving routine if an urge hits.", "from": "2026-12-28", "until": "2027-01-03"},
+      {"id": "tp-start-3", "text": "No dabs before 10:45 am", "repeat": "daily", "note": "Today's limit: max 4. Use your craving routine if an urge hits.", "from": "2027-01-04", "until": "2027-01-10"},
+      {"id": "tp-start-4", "text": "No dabs before 11:15 am", "repeat": "daily", "note": "Today's limit: max 4. Use your craving routine if an urge hits.", "from": "2027-01-11", "until": "2027-01-17"},
+      {"id": "tp-start-5", "text": "No dabs before 11:45 am", "repeat": "daily", "note": "Today's limit: max 4. Use your craving routine if an urge hits.", "from": "2027-01-18", "until": "2027-01-24"},
+      {"id": "tp-start-6", "text": "No dabs before 12:15 pm", "repeat": "daily", "note": "Today's limit: max 3. Use your craving routine if an urge hits.", "from": "2027-01-25", "until": "2027-01-31"},
+      {"id": "tp-start-7", "text": "No dabs before 12:45 pm", "repeat": "daily", "note": "Today's limit: max 3. Use your craving routine if an urge hits.", "from": "2027-02-01", "until": "2027-02-07"},
+      {"id": "tp-start-8", "text": "No dabs before 1:30 pm", "repeat": "daily", "note": "Today's limit: max 3. Use your craving routine if an urge hits.", "from": "2027-02-08", "until": "2027-02-14"},
+      {"id": "tp-start-9", "text": "No dabs before 2:00 pm", "repeat": "daily", "note": "Today's limit: max 3. Use your craving routine if an urge hits.", "from": "2027-02-15", "until": "2027-02-21"},
+      {"id": "tp-start-10", "text": "No dabs before 2:30 pm", "repeat": "daily", "note": "Today's limit: max 3. Use your craving routine if an urge hits.", "from": "2027-02-22", "until": "2027-02-28"},
+      {"id": "tp-start-11", "text": "No dabs before 3:00 pm", "repeat": "daily", "note": "Today's limit: max 2. Use your craving routine if an urge hits.", "from": "2027-03-01", "until": "2027-03-07"},
+      {"id": "tp-start-12", "text": "No dabs before 3:30 pm", "repeat": "daily", "note": "Today's limit: max 2. Use your craving routine if an urge hits.", "from": "2027-03-08", "until": "2027-03-14"},
+      {"id": "tp-start-13", "text": "No dabs before 4:15 pm", "repeat": "daily", "note": "Today's limit: max 2. Use your craving routine if an urge hits.", "from": "2027-03-15", "until": "2027-03-21"},
+      {"id": "tp-start-14", "text": "No dabs before 4:45 pm", "repeat": "daily", "note": "Today's limit: max 2. Use your craving routine if an urge hits.", "from": "2027-03-22", "until": "2027-03-28"},
+      {"id": "tp-start-15", "text": "No dabs before 5:15 pm", "repeat": "daily", "note": "Today's limit: max 2. Use your craving routine if an urge hits.", "from": "2027-03-29", "until": "2027-04-04"},
+      {"id": "tp-start-16", "text": "No dabs before 5:45 pm", "repeat": "daily", "note": "Today's limit: max 1. Use your craving routine if an urge hits.", "from": "2027-04-05", "until": "2027-04-11"},
+      {"id": "tp-start-17", "text": "No dabs before 6:15 pm", "repeat": "daily", "note": "Today's limit: max 1. Use your craving routine if an urge hits.", "from": "2027-04-12", "until": "2027-04-18"},
+      {"id": "tp-start-18", "text": "No dabs before 7:00 pm", "repeat": "daily", "note": "Today's limit: max 1. Use your craving routine if an urge hits.", "from": "2027-04-19", "until": "2027-04-25"},
+      {"id": "tp-start-19", "text": "No dabs before 7:30 pm", "repeat": "daily", "note": "Today's limit: max 1. Use your craving routine if an urge hits.", "from": "2027-04-26", "until": "2027-05-02"},
+      {"id": "tp-start-20", "text": "No dabs before 8:00 pm", "repeat": "daily", "note": "Today's limit: max 1. Use your craving routine if an urge hits.", "from": "2027-05-03", "until": "2027-05-09"},
+      {"id": "tp-start-21", "text": "No dabs before 8:30 pm", "repeat": "daily", "note": "Today's limit: 1 dab on 4 days this week. Use your craving routine if an urge hits.", "from": "2027-05-10", "until": "2027-05-16"},
+      {"id": "tp-start-22", "text": "No dabs before 9:00 pm", "repeat": "daily", "note": "Today's limit: 1 dab on 4 days this week. Use your craving routine if an urge hits.", "from": "2027-05-17", "until": "2027-05-23"},
+      {"id": "tp-start-23", "text": "No dabs before 9:45 pm", "repeat": "daily", "note": "Today's limit: 1 dab on 4 days this week. Use your craving routine if an urge hits.", "from": "2027-05-24", "until": "2027-05-30"},
+      {"id": "tp-start-24", "text": "No dabs before 10:15 pm", "repeat": "daily", "note": "Today's limit: 1 dab on 2 days this week. Use your craving routine if an urge hits.", "from": "2027-05-31", "until": "2027-06-06"},
+      {"id": "tp-start-25", "text": "No dabs before 10:45 pm", "repeat": "daily", "note": "Today's limit: 1 dab on 2 days this week. Use your craving routine if an urge hits.", "from": "2027-06-07", "until": "2027-06-13"},
+      {"id": "tp-quit", "text": "Quit day: no more dabs", "repeat": "daily", "note": "Withdrawal usually peaks in the first week and eases within about 2 weeks. SAMHSA helpline: 1-800-662-4357.", "from": "2027-06-14", "until": "2027-06-14"},
+      {"id": "tp-clear", "text": "Stay clear today", "repeat": "daily", "note": "Hard moment? Breathe, juggling ball, cold water, wait 20 minutes.", "from": "2027-06-15"}
+    ]},
+    {"id": "weekly", "name": "Weekly", "color": "#FF7F11", "order": "random", "tasks": [
+      {"id": "wk-shop", "text": "Print-shop work block, 2 hours", "repeat": ["sat"]},
+      {"id": "wk-date", "text": "Artist's Date, 1-2 hours", "repeat": ["sat"], "note": "A solo outing: museum, gallery, record store, a walk somewhere new."},
+      {"id": "wk-review", "text": "Weekly review", "repeat": ["sun"], "note": "Check goals, update this week's steps, plan next week, check your dab average."}
+    ]},
+    {"id": "setup", "name": "Setup", "color": "#00B8D9", "order": "random", "tasks": [
+      {"id": "s-clock", "text": "Buy a basic alarm clock", "repeat": "once"},
+      {"id": "s-focus", "text": "Set up Sleep Focus for 10:00 pm-7:57 am", "repeat": "once"},
+      {"id": "s-home", "text": "Clean up your home screen", "repeat": "once", "note": "Tools on page one, social apps in a folder on the last page."},
+      {"id": "s-court", "text": "Book a McFetridge court for the off-league Friday", "repeat": "once"}
+    ]},
+    {"id": "health", "name": "Health", "color": "#00A6A6", "order": "inOrder", "tasks": [
+      {"id": "h-find", "text": "Search your insurance's directory for a primary care doctor and a dentist", "repeat": "once"},
+      {"id": "h-doc", "text": "Book a first visit with the primary care doctor", "repeat": "once"},
+      {"id": "h-dent", "text": "Book a dental cleaning", "repeat": "once"},
+      {"id": "h-ther", "text": "Find 2-3 therapists on Psychology Today and book consultation calls", "repeat": "once", "note": "Filter by your insurance."},
+      {"id": "h-adhd", "text": "Ask the doctor for a referral for an ADHD evaluation", "repeat": "once"}
+    ]},
+    {"id": "shop", "name": "Print shop", "color": "#FF5FA2", "order": "inOrder", "tasks": [
+      {"id": "ps-claire", "text": "Message Claire about selling the studio's prints online", "repeat": "once"},
+      {"id": "ps-agree", "text": "Agree with Claire on name, prints, prices, and who ships", "repeat": "once"},
+      {"id": "ps-photo", "text": "Photograph each print in good daylight", "repeat": "once", "note": "Flat main shot, texture close-up, framed on a wall."},
+      {"id": "ps-desc", "text": "Write a short description for each print", "repeat": "once"},
+      {"id": "ps-site", "text": "Build the shop website with Claude", "repeat": "once"},
+      {"id": "ps-pay", "text": "Set up payments and shipping", "repeat": "once"},
+      {"id": "ps-launch", "text": "Launch and tell friends", "repeat": "once"}
+    ]},
+    {"id": "classes", "name": "Classes", "color": "#C04CFD", "order": "random", "tasks": [
+      {"id": "c-print", "text": "Browse Lillstreet's printmaking classes", "repeat": "once", "note": "https://lillstreet.com/departments/printmaking-book-arts"},
+      {"id": "c-guitar", "text": "Look at Old Town School guitar classes", "repeat": "once", "note": "https://www.oldtownschool.org/classes/adults/guitar/"},
+      {"id": "c-act", "text": "Find an acting class or audition list", "repeat": "once"}
+    ]}
+  ]
+}
