@@ -566,11 +566,11 @@ async function init() {
       state.overrides = {}; state.local = {};
       saveCats(true); save(true);
     } catch (e) {
-      document.getElementById("grid").innerHTML = '<div class="msg">Couldn\'t load your tasks. Check your connection and reload.</div>';
-      return;
+      cats = []; // no starter file: your tasks come from your account after you sign in
     }
   }
-  render();
+  if (cats.length) render();
+  else document.getElementById("grid").innerHTML = '<div class="msg">Sign in to load your tasks.</div>';
   // 2. Sign in (once per device), then sync
   if (!sb) { setStatus("Offline"); return; }
   const { data: { session } } = await sb.auth.getSession();
