@@ -18,6 +18,10 @@ Each task looks like this:
 
 Each category has an `order`: `"inOrder"` shows the next task in the list (good for routines), `"random"` picks one for you.
 
+## Editing on your phone
+
+Long-press a tile (or double-click it on a computer) to open the full editor for that category: rename it, change its color and order, edit, reorder, add, or delete tasks. Those edits save on that device. To make them permanent, tap **Download tasks.json** in the editor and replace `tasks.json` here.
+
 ## Your progress
 
 Progress is saved in the browser on the device you use (your phone). Use **Back up** now and then to save a copy; **Restore** loads it back.
